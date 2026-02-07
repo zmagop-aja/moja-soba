@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="UTF-8">
+<title>3D soba</title>
+<style>
+  body { margin: 0; overflow: hidden; }
+</style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xf0f0f0);
+
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 1, 10000);
+camera.position.set(600, 400, 600);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.target.set(0,125,0);
+controls.update();
+
+// dimenzije sobe (cm)
+const width = 445;
+const depth = 295;
+const height = 250;
+
+const roomMaterial = new THREE.MeshBasicMaterial({color:0xffffff, side:THREE.BackSide});
+const room = new THREE.Mesh(
+  new THREE.BoxGeometry(width, height, depth),
+  roomMaterial
+);
+room.position.y = height/2;
+scene.add(room);
+
+// TV stena (označba)
+const tvWall = new THREE.Mesh(
+  new THREE.BoxGeometry(10, 200, 200),
+  new THREE.MeshBasicMaterial({color:0x8b5a2b})
+);
+tvWall.position.set(-width/2+5,100,0);
+scene.add(tvWall);
+
+// kavč
+const sofa = new THREE.Mesh(
+  new THREE.BoxGeometry(180,80,80),
+  new THREE.MeshBasicMaterial({color:0x999999})
+);
+sofa.position.set(width/2-90,40,0);
+scene.add(sofa);
+
+// omara
+const wardrobe = new THREE.Mesh(
+  new THREE.BoxGeometry(295,230,60),
+  new THREE.MeshBasicMaterial({color:0xffffff})
+);
+wardrobe.position.set(0,115,-depth/2+30);
+scene.add(wardrobe);
+
+// sobno kolo (poenostavljeno)
+const bike = new THREE.Mesh(
+  new THREE.CylinderGeometry(20,20,100,16),
+  new THREE.MeshBasicMaterial({color:0x333333})
+);
+bike.rotation.z = Math.PI/2;
+bike.position.set(-50,50,depth/2-40);
+scene.add(bike);
+
+function animate(){
+  requestAnimationFrame(animate);
+  renderer.render(scene,camera);
+}
+animate();
+
+window.addEventListener('resize', ()=>{
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>
